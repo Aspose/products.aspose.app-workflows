@@ -163,5 +163,9 @@ jobs:
       - name: Invalidate CDN cache (production)
         if: ${{ github.event.inputs.environment == 'production' }}
         run: |
-          curl -fsS -X POST ${{ secrets.INVALIDATE_CACHE_PROD }}
+          http_code=$(curl -sS -o /tmp/invalidate-response.txt -w "%{http_code}" -X POST ${{ secrets.INVALIDATE_CACHE_PROD }})
+          echo "HTTP status: $http_code"
+          echo "Response body:"
+          cat /tmp/invalidate-response.txt
+          echo ""
           echo "Cache invalidation request sent (production)"
