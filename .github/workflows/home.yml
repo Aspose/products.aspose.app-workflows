@@ -96,11 +96,14 @@ jobs:
             echo "AWS CLI deployment completed"
           fi
 
-      - name: Invalidate CDN cache (staging)
+      # NOTE: see the comment on the production invalidation step below -
+      # this is the same legacy CloudFront webhook and does not purge the
+      # live BunnyCDN cache.
+      - name: Invalidate CDN cache (staging) [legacy, does not affect live BunnyCDN cache]
         if: ${{ github.event.inputs.environment == 'staging' }}
         run: |
-          curl -fsS -X POST ${{ secrets.INVALIDATE_CACHE_QA }}
-          echo "Cache invalidation request sent (staging)"
+          curl -fsS -X POST ${{ secrets.INVALIDATE_CACHE_QA }} > /dev/null
+          echo "Legacy CloudFront invalidation sent (staging) - does not purge BunnyCDN"
 
       - name: Deploy to Ceph (production)
         if: ${{ github.event.inputs.environment == 'production' }}
@@ -160,12 +163,13 @@ jobs:
             echo "AWS CLI deployment completed"
           fi
 
-      - name: Invalidate CDN cache (production)
+      # NOTE: INVALIDATE_CACHE_PROD/QA call a legacy CloudFront invalidation
+      # webhook (distribution E225GYRJWWRIZV), not the BunnyCDN pull zone
+      # (5258145) that actually fronts the site today. This call succeeds
+      # but does NOT purge what visitors see. Kept as a harmless no-op
+      # until a real BunnyCDN purge credential is wired in - see ticket.
+      - name: Invalidate CDN cache (production) [legacy, does not affect live BunnyCDN cache]
         if: ${{ github.event.inputs.environment == 'production' }}
         run: |
-          http_code=$(curl -sS -o /tmp/invalidate-response.txt -w "%{http_code}" -X POST ${{ secrets.INVALIDATE_CACHE_PROD }})
-          echo "HTTP status: $http_code"
-          echo "Response body:"
-          cat /tmp/invalidate-response.txt
-          echo ""
-          echo "Cache invalidation request sent (production)"
+          curl -fsS -X POST ${{ secrets.INVALIDATE_CACHE_PROD }} > /dev/null
+          echo "Legacy CloudFront invalidation sent (production) - does not purge BunnyCDN"
