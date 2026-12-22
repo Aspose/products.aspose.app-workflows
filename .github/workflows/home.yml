@@ -98,8 +98,15 @@ jobs:
 
       - name: Invalidate CDN cache (staging)
         if: ${{ github.event.inputs.environment == 'staging' }}
+        env:
+          CACHE_URL: ${{ secrets.INVALIDATE_CACHE_QA }}
         run: |
-          curl -fsS -X POST "${{ secrets.INVALIDATE_CACHE_QA }}"
+          echo "INVALIDATE_CACHE_QA length: ${#CACHE_URL}"
+          case "$CACHE_URL" in
+            http://*|https://*) echo "starts with http(s)://: yes" ;;
+            *) echo "starts with http(s)://: no" ;;
+          esac
+          curl -fsS -X POST "$CACHE_URL"
           echo "Cache invalidation request sent (staging)"
 
       - name: Deploy to Ceph (production)
