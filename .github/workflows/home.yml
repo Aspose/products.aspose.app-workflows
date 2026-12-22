@@ -163,5 +163,5 @@ jobs:
       - name: Invalidate CDN cache (production)
         if: ${{ github.event.inputs.environment == 'production' }}
         run: |
-          curl -fsS -X POST "${{ secrets.INVALIDATE_CACHE_PROD }}"
+          curl -fsS -X POST ${{ secrets.INVALIDATE_CACHE_PROD }}
           echo "Cache invalidation request sent (production)"
