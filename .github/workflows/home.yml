@@ -96,6 +96,12 @@ jobs:
             echo "AWS CLI deployment completed"
           fi
 
+      - name: Invalidate CDN cache (staging)
+        if: ${{ github.event.inputs.environment == 'staging' }}
+        run: |
+          curl -fsS -X POST "${{ secrets.INVALIDATE_CACHE_QA }}"
+          echo "Cache invalidation request sent (staging)"
+
       - name: Deploy to Ceph (production)
         if: ${{ github.event.inputs.environment == 'production' }}
         env:
@@ -153,3 +159,9 @@ jobs:
 
             echo "AWS CLI deployment completed"
           fi
+
+      - name: Invalidate CDN cache (production)
+        if: ${{ github.event.inputs.environment == 'production' }}
+        run: |
+          curl -fsS -X POST "${{ secrets.INVALIDATE_CACHE_PROD }}"
+          echo "Cache invalidation request sent (production)"
